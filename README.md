@@ -1,0 +1,130 @@
+# Flutter Arch Skill
+
+A portable skill for implementing Flutter features with the **Page → Cubit → UseCase → Repository → DataSource** architecture. It uses the target project's Flutter SDK, dependencies, and code-generation workflow. The same skill directory works with clients that support the Agent Skills format. [Agent Skills specification](https://agentskills.io/specification)
+
+## Install
+
+You need an agent with access to your project and a Flutter SDK compatible with the app. For a monorepo, install the skill in the directory your client opens and specify the Flutter package to work on in your request. Run Flutter commands from the package directory containing `pubspec.yaml` and `lib/`.
+
+Choose one skills directory that your client reads. The locations below are relative to the project or workspace that the client opens.
+
+| Client | Project skills directory | Invocation | Reference |
+| --- | --- | --- | --- |
+| Codex | `.agents/skills/` | `$flutter-arch-skill` | [Codex skills](https://learn.chatgpt.com/docs/build-skills#where-codex-loads-local-skills) |
+| Claude Code | `.claude/skills/` | `/flutter-arch-skill` | [Claude Code skills](https://code.claude.com/docs/en/skills#choose-where-skills-load) |
+| Cursor Agent | `.agents/skills/` or `.cursor/skills/` | Select `/flutter-arch-skill` in Agent chat | [Cursor skills](https://cursor.com/docs/skills#skill-directories) |
+| GitHub Copilot in VS Code | `.github/skills/` | Select `/flutter-arch-skill` in chat | [VS Code skill locations](https://code.visualstudio.com/docs/agent-customization/agent-skills#skill-locations) |
+| Gemini CLI | `.agents/skills/` or `.gemini/skills/` | Ask Gemini to use `flutter-arch-skill` | [Gemini CLI skills](https://geminicli.com/docs/cli/using-agent-skills/) |
+| OpenCode | `.agents/skills/` or `.opencode/skills/` | Ask the agent to use `flutter-arch-skill` | [OpenCode skills](https://opencode.ai/docs/skills/) |
+| Devin Local | `.agents/skills/` or `.devin/skills/` | `/flutter-arch-skill` | [Devin Local skills](https://docs.devin.ai/desktop/devin-local/customizations#skills) |
+
+Copy the entire [`skills/flutter-arch-skill`](skills/flutter-arch-skill) folder to your client's skills directory. Run the following from the directory containing this README. Set `PROJECT_DIR` to your workspace and `SKILLS_DIR` to the location from the table.
+
+```sh
+SKILL_SOURCE="$PWD/skills/flutter-arch-skill"
+PROJECT_DIR="$HOME/Projects/my_flutter_app"
+SKILLS_DIR=".agents/skills"
+
+mkdir -p "$PROJECT_DIR/$SKILLS_DIR"
+cp -R "$SKILL_SOURCE" "$PROJECT_DIR/$SKILLS_DIR/"
+cd "$PROJECT_DIR"
+```
+
+An installation in `.agents/skills/` looks like this.
+
+```text
+my_flutter_app/
+├── .agents/
+│   └── skills/
+│       └── flutter-arch-skill/
+│           ├── SKILL.md
+│           ├── references/
+│           │   ├── architecture.md
+│           │   └── tooling.md
+│           └── scripts/
+│               └── scaffold.dart
+├── lib/
+└── pubspec.yaml
+```
+
+Teams can commit the installed folder to share the same instructions. Codex, Cursor, Gemini CLI, OpenCode, and Devin Local can use one shared copy under `.agents/skills/`.
+
+For another Agent Skills client, place the same folder in its documented skill location.
+
+## Use the skill
+
+Open the project in your client. Use the invocation from the table or ask for the skill by name in your request.
+
+**Add a feature**
+
+```text
+Use the flutter-arch-skill skill. Add an order history screen in order_history. Open it from the profile screen and reuse the existing orders contract. Cover loading, empty, and error states.
+```
+
+**Extend a feature**
+
+```text
+Use the flutter-arch-skill skill. Update catalog so the selected filter survives app restarts. Use the existing settings repository and test that the filter is restored when the catalog opens.
+```
+
+For new workflows, include the entry point and the data contract if you know them. For changes to an existing feature, name its folder and describe the behavior you expect. The agent reads the applicable project instructions and nearby implementations, edits the owning feature, and verifies the result through the project's normal entry point.
+
+## Architecture
+
+User-facing workflows live under `lib/features/<name>/`. Domain logic reused by several workflows lives under `lib/shared/features/<name>/`. Keep shared modules independent of the features that consume them.
+
+| Layer | Responsibility |
+| --- | --- |
+| `presentation` | Pages and widgets render state and forward actions. Cubit and State handle feature actions, loading, results, and errors. |
+| `domain` | Use cases coordinate operations through repository contracts and domain entities. New entities use Freezed. |
+| `data` | Repository implementations receive an abstract DataSource. The DataSource contract and implementation share a file. JSON models use JsonSerializable and are mapped to domain entities in this layer. |
+| Application integration | Register implementations by contract and connect the feature through the app's router or existing screen flow. The `BlocProvider` that creates a screen-scoped Cubit owns its disposal. |
+
+The full rules cover dependency direction, file naming, DI, routing, and code generation. [Architecture reference](skills/flutter-arch-skill/references/architecture.md)
+
+The reference stack uses `flutter_bloc`, Freezed, JsonSerializable, GetIt with Injectable, and AutoRoute. Mason prepares feature files and Build Runner generates the annotated code. Dio, SQLite, and platform packages enter the workflow when the feature needs them. The guide describes package roles and how to apply them in the target project. [Packages and tooling](skills/flutter-arch-skill/references/tooling.md)
+
+## Scaffold a new screen
+
+The agent can scaffold the screen as part of your feature request. To create the shell yourself in a project with a Mason template and a `new_feature` target, run this from the Flutter package root.
+
+```sh
+make new_feature name=order_history
+```
+
+Fetch the brick first if the project requires it. For a Makefile with a `get_mason` target, use `make get_mason`. After generation, check the Cubit's lifetime against the screen or workspace that owns it. [Feature templates](skills/flutter-arch-skill/references/tooling.md#feature-templates)
+
+For a project without a feature generator, the bundled script creates the Page, Cubit, and State. If `flutter_bloc` is missing from the target app, add it with `flutter pub add flutter_bloc` before using the scaffold. From the Flutter package root, use the installed path from the previous steps.
+
+```sh
+SKILL_DIR="$PROJECT_DIR/$SKILLS_DIR/flutter-arch-skill"
+dart "$SKILL_DIR/scripts/scaffold.dart" order_history
+```
+
+The script creates files under `lib/features/order_history/presentation/` and protects existing feature directories. For projects already using Injectable, append `--injectable` after the feature name to add `@injectable` to the generated Cubit. Pass `OrderHistoryCubit.new` or the project's DI factory as the Page's `createCubit` argument when wiring the route. Add domain and data files when the requested behavior needs them.
+
+## Verify the changes
+
+The skill instructs the agent to inspect the changed imports and contracts, verify DI and navigation, and check the naming and placement of new Dart files. If Freezed, JSON serialization, DI, or route declarations change, run the project's generator before analysis. A project using Build Runner typically runs `dart run build_runner build`.
+
+From the target project, use its usual analysis and test commands. Adjust the formatting path to match the files you changed.
+
+```sh
+dart format lib/features/order_history
+flutter analyze
+flutter test
+```
+
+Exercise the requested workflow from its real entry point, such as opening the order history from the profile and checking the loading, empty, and error states. The agent should report the commands it ran and the behavior it verified.
+
+## Update and troubleshoot
+
+To update, copy the current skill folder to the same location and start a new agent session. To uninstall, remove the installed `flutter-arch-skill/` folder.
+
+| Symptom | What to check |
+| --- | --- |
+| The client cannot find the skill | Check that `flutter-arch-skill/SKILL.md` sits directly inside the skills directory from the table and open the workspace that contains it. In Gemini CLI, use `/skills reload` and then `/skills list` to check discovery. |
+| A reference or script is missing | Copy the full skill directory, including `references/` and `scripts/`. |
+| Mason cannot find the template | Check the brick in `mason.yaml` and the `new_feature` target, then run `mason get` from the package root. |
+| The generated Cubit cannot resolve `flutter_bloc` | Confirm that `flutter_bloc` is declared in the target project's dependencies and run `flutter pub get`. |
+| The scaffold reports an existing feature | Ask the agent to extend that feature using its existing name and files. |
