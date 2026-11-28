@@ -1,6 +1,6 @@
 # Flutter Arch Skill
 
-A portable skill for implementing Flutter features with the **Page → Cubit → UseCase → Repository → DataSource** architecture. It uses the target project's Flutter SDK, dependencies, and code-generation workflow. The same skill directory works with clients that support the Agent Skills format. [Agent Skills specification](https://agentskills.io/specification)
+A portable skill for implementing Flutter features with **Clean Architecture**. It guides agents through the **Page → Cubit → UseCase → Repository → DataSource** flow using the target project's Flutter SDK, dependencies, and code-generation workflow. The same skill directory works with clients that support the Agent Skills format. [Agent Skills specification](https://agentskills.io/specification)
 
 ## Install
 
@@ -72,6 +72,8 @@ Use the flutter-arch-skill skill. Update catalog so the selected filter survives
 For new workflows, include the entry point and the data contract if you know them. For changes to an existing feature, name its folder and describe the behavior you expect. The agent reads the applicable project instructions and nearby implementations, edits the owning feature, and verifies the result through the project's normal entry point.
 
 ## Architecture
+
+Dependencies between layers point toward the domain. Presentation calls domain use cases, and the data layer implements domain repository contracts.
 
 User-facing workflows live under `lib/features/<name>/`. Domain logic reused by several workflows lives under `lib/shared/features/<name>/`. Keep shared modules independent of the features that consume them.
 
