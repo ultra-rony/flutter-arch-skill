@@ -37,9 +37,11 @@ my_flutter_app/
 ├── .agents/
 │   └── skills/
 │       └── flutter-arch-skill/
+│           ├── LICENSE
 │           ├── SKILL.md
 │           ├── references/
 │           │   ├── architecture.md
+│           │   ├── implementation-examples.md
 │           │   └── tooling.md
 │           └── scripts/
 │               └── scaffold.dart
@@ -80,9 +82,9 @@ User-facing workflows live under `lib/features/<name>/`. Domain logic reused by 
 | `data` | Repository implementations receive an abstract DataSource. The DataSource contract and implementation share a file. JSON models use JsonSerializable and are mapped to domain entities in this layer. |
 | Application integration | Register implementations by contract and connect the feature through the app's router or existing screen flow. The `BlocProvider` that creates a screen-scoped Cubit owns its disposal. |
 
-The full rules cover dependency direction, file naming, DI, routing, and code generation. [Architecture reference](skills/flutter-arch-skill/references/architecture.md)
+The full guide covers dependency direction, file naming, DI, routing, and code generation. The examples trace message history from a signed-in workspace to an HTTP data source and show how an inbox renders cached conversations while loading fresh data. [Architecture reference](skills/flutter-arch-skill/references/architecture.md) · [Implementation examples](skills/flutter-arch-skill/references/implementation-examples.md)
 
-The reference stack uses `flutter_bloc`, Freezed, JsonSerializable, GetIt with Injectable, and AutoRoute. Mason prepares feature files and Build Runner generates the annotated code. Dio, SQLite, and platform packages enter the workflow when the feature needs them. The guide describes package roles and how to apply them in the target project. [Packages and tooling](skills/flutter-arch-skill/references/tooling.md)
+The reference stack uses `flutter_bloc`, Freezed, JsonSerializable, GetIt with Injectable, and AutoRoute. Mason prepares feature files and Build Runner generates the annotated code. The package inventory lists the full runtime and development stack with example version constraints, plus the Mason CLI. Use the dependencies your feature needs from the target app's stack. [Package inventory](skills/flutter-arch-skill/references/tooling.md#package-inventory)
 
 ## Scaffold a new screen
 

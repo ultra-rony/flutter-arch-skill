@@ -10,7 +10,7 @@
 | `lib/core/` | Application infrastructure such as DI, the configured HTTP client, API failures, pagination types, or a base use-case interface. |
 | `lib/shared/widgets/`, `lib/shared/utils/` | UI components and utilities used across domain capabilities. |
 
-Use only the layers and files needed for the task. Put the business path behind **Page → Cubit → UseCase → Repository**. DI supplies the concrete RepositoryImpl, which delegates to a DataSource and returns domain entities to the caller.
+Use only the layers and files needed for the task. Put business operations behind **Page → Cubit → UseCase → Repository**. DI supplies the concrete RepositoryImpl, which delegates to a DataSource and returns domain entities to the caller. A Cubit can coordinate lifecycle work through an existing domain cache contract. [Cache-first inbox example](implementation-examples.md#cache-first-inbox)
 
 | Folder within a feature | Responsibility |
 | --- | --- |
@@ -26,7 +26,7 @@ Use only the layers and files needed for the task. Put the business path behind 
 ## Implement an operation
 
 1. Find the owning screen or workspace and the closest use case. Identify the repository contract and the real source of data before changing the call chain. For HTTP changes, read the available OpenAPI document, backend handler, or existing contract tests. Preserve the method, request fields, response envelope, status behavior, and pagination semantics.
-2. Define the operation on the domain repository using entities and the project's existing result types. For a paginated order history, the use case passes the offset or cursor to the repository. The data source issues the request through the injected HTTP client. The repository parses the envelope with the existing pagination helper and maps each DTO into an entity. Reuse a `PageResult<T>` type when available and preserve its items, availability of further pages, and optional cursor. Cubit tracks the loading, visible items, and next page.
+2. Define the operation on the domain repository using entities and the project's existing result types. For a paginated query, the use case passes the offset or cursor to the repository. The data source issues the request through the injected HTTP client. The repository parses the envelope with the existing pagination helper and maps each DTO into an entity. Reuse a `PageResult<T>` type when available and preserve its items, availability of further pages, and optional cursor. Cubit tracks the loading, visible items, and next page. [Cursor pagination example](implementation-examples.md#message-history-from-page-to-http)
 3. Reuse the app's error handling. Where a shared request wrapper converts transport exceptions to application failures, use it at the existing boundary and map feature-specific codes there. Preserve JSON key names, defaults, nullability, and the difference between fields that are omitted and fields sent as null. Validate compatibility with existing API responses and stored records when their format changes.
 
 Presentation uses domain operations for data. Domain remains independent of Flutter widgets, HTTP clients, database drivers, and data implementations. Shared capabilities deal in domain contracts, and the app composition layer owns coordination between workflows.
@@ -40,14 +40,14 @@ Presentation uses domain operations for data. Domain remains independent of Flut
 
 ## DI and navigation
 
-- Register reusable repository and data-source implementations by contract. With Injectable, use `@LazySingleton(as: Contract)` and inject the abstraction into callers. Use the DI module for configured clients, platform-specific factories, or an implementation that serves multiple interfaces.
+- Register reusable repositories and new data sources by contract. With Injectable, use `@LazySingleton(as: Contract)` and inject the abstraction into callers. Use the DI module for configured clients, platform-specific factories, or an implementation that serves multiple interfaces. Preserve existing bindings when extending a feature unless the requested change needs a different boundary.
 - Register an owned Cubit with `@injectable` and instantiate it with `BlocProvider(create: (_) => getIt<FeatureCubit>())`. The provider closes the instance. Pass an existing app-scoped instance with `BlocProvider.value` and keep disposal with its original owner. Use the screen or workspace lifetime to decide the binding.
 - Put cross-feature interactions in the app shell or workspace that owns them. A screen hosted in a tab, dialog, or workspace can use that entry point. For a separately addressable screen, register it with the app router and use existing guards and route conventions.
 - In AutoRoute projects, add `@RoutePage()` for a new typed route, run generation to obtain the route class, register it in the router, and regenerate. See the [tooling reference](tooling.md#code-generation) for the generation workflow.
 
 ## Verification
 
-1. Check changed imports and concrete types against layer boundaries. Confirm DataSource and Impl share a file, the implementation is registered against its contract, and DTO conversion stays in data.
+1. Check changed imports and concrete types against layer boundaries. For each new DataSource, confirm the contract and Impl share a file and DI binds the implementation to the contract. Keep DTO conversion in data.
 2. Check that the real entry point creates or reuses the appropriate Cubit and that generated files match their annotated sources. Verify the route or workspace opens the intended screen.
 3. Format the touched Dart files. Run the project's analyzer and relevant `flutter_test` tests. Use fake repository and source contracts for Cubit or widget tests and representative response or persisted-data fixtures for model tests.
 4. Exercise the states affected by the task. For a paginated or cached flow, include the cached result, append or refresh, and retry where applicable. For session or real-time changes, cover stale results, reconnect, or account boundaries as relevant.
