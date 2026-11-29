@@ -182,6 +182,10 @@ For a manual installation, replace the installed folder with the current copy to
 | The generated Cubit cannot resolve `flutter_bloc` | Confirm that `flutter_bloc` is declared in the target project's dependencies and run `flutter pub get`. |
 | The scaffold reports an existing feature | Ask the agent to extend that feature using its existing name and files. |
 
+## Contributing
+
+See how to report issues, try a local copy of the skill, and verify scaffold changes. [Contributing guide](CONTRIBUTING.md)
+
 ## License
 
 Distributed under the MIT License. [License](LICENSE)
