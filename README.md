@@ -1,10 +1,22 @@
 # Flutter Arch Skill
 
+[![flutter-arch-skill on skills.sh](https://img.shields.io/badge/skills.sh-flutter--arch--skill-000000)](https://skills.sh/ultra-rony/flutter-arch-skill/flutter-arch-skill)
+
 A portable skill for implementing Flutter features with **Clean Architecture**. It guides agents through the **Page → Cubit → UseCase → Repository → DataSource** flow using the target project's Flutter SDK, dependencies, and code-generation workflow. The same skill directory works with clients that support the Agent Skills format. [Agent Skills specification](https://agentskills.io/specification)
 
 ## Install
 
 You need an agent with access to your project and a Flutter SDK compatible with the app. For a monorepo, install the skill in the directory your client opens and specify the Flutter package to work on in your request. Run Flutter commands from the package directory containing `pubspec.yaml` and `lib/`.
+
+### Install with skills.sh
+
+With Node.js 22.20 or later, run this from your project workspace and select your coding agent if prompted.
+
+```sh
+npx skills add ultra-rony/flutter-arch-skill --skill flutter-arch-skill
+```
+
+### Install manually
 
 Choose one skills directory that your client reads. The locations below are relative to the project or workspace that the client opens.
 
@@ -98,11 +110,10 @@ make new_feature name=order_history
 
 Fetch the brick first if the project requires it. For a Makefile with a `get_mason` target, use `make get_mason`. After generation, check the Cubit's lifetime against the screen or workspace that owns it. [Feature templates](skills/flutter-arch-skill/references/tooling.md#feature-templates)
 
-For a project without a feature generator, the bundled script creates the Page, Cubit, and State. If `flutter_bloc` is missing from the target app, add it with `flutter pub add flutter_bloc` before using the scaffold. From the Flutter package root, use the installed path from the previous steps.
+For a project without a feature generator, the bundled script creates the Page, Cubit, and State. If `flutter_bloc` is missing from the target app, add it with `flutter pub add flutter_bloc` before using the scaffold. Run this from the Flutter package root and adjust the script path to match your installation.
 
 ```sh
-SKILL_DIR="$PROJECT_DIR/$SKILLS_DIR/flutter-arch-skill"
-dart "$SKILL_DIR/scripts/scaffold.dart" order_history
+dart .agents/skills/flutter-arch-skill/scripts/scaffold.dart order_history
 ```
 
 The script creates files under `lib/features/order_history/presentation/` and protects existing feature directories. For projects already using Injectable, append `--injectable` after the feature name to add `@injectable` to the generated Cubit. Pass `OrderHistoryCubit.new` or the project's DI factory as the Page's `createCubit` argument when wiring the route. Add domain and data files when the requested behavior needs them.
@@ -123,7 +134,7 @@ Exercise the requested workflow from its real entry point, such as opening the o
 
 ## Update and troubleshoot
 
-To update, copy the current skill folder to the same location and start a new agent session. To uninstall, remove the installed `flutter-arch-skill/` folder.
+If you installed with skills.sh, run `npx skills update flutter-arch-skill` from the workspace to update or `npx skills remove flutter-arch-skill` to uninstall. For a manual installation, copy the current skill folder to the same location to update, or remove the installed folder to uninstall. Start a new agent session after updating.
 
 | Symptom | What to check |
 | --- | --- |
