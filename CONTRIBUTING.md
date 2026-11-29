@@ -21,6 +21,8 @@ Keep skill references relative to `SKILL.md` so they resolve in installed copies
 
 ## Verify your change
 
+GitHub Actions checks the scaffold's formatting, analyzes its Dart code, and exercises both generation modes and duplicate feature protection on pull requests. [Scaffold workflow](.github/workflows/scaffold.yml)
+
 For changes to the skill's behavior, copy the full skill directory from your branch into a sample Flutter workspace. Start a fresh agent session and try a prompt that exercises the change. Check the resulting plan, review findings, or code against the expected behavior. [Manual installation](README.md#install-manually) · [Example prompts](README.md#use-the-skill)
 
 For scaffold changes, run these commands from the repository root with the Flutter SDK's `dart` on your `PATH`. The scaffold runs in a temporary directory with the package layout it expects.

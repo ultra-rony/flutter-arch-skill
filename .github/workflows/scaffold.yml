@@ -1,0 +1,55 @@
+name: Scaffold checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  scaffold:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dart-lang/setup-dart@v1
+
+      - name: Check formatting and analyze the scaffold
+        run: |
+          dart format --output=none --set-exit-if-changed skills/flutter-arch-skill/scripts/scaffold.dart
+          dart analyze skills/flutter-arch-skill/scripts/scaffold.dart
+
+      - name: Test generation and duplicate feature protection
+        shell: bash
+        run: |
+          scaffold_script="$PWD/skills/flutter-arch-skill/scripts/scaffold.dart"
+          scratch_dir="$(mktemp -d)"
+          cd "$scratch_dir"
+          mkdir lib
+          printf 'name: scaffold_smoke_test\n' > pubspec.yaml
+
+          dart "$scaffold_script" order_history
+          dart "$scaffold_script" saved_items --injectable
+
+          for feature in order_history saved_items; do
+            presentation="lib/features/$feature/presentation"
+            test -f "$presentation/pages/${feature}_page.dart"
+            test -f "$presentation/cubit/${feature}_cubit.dart"
+            test -f "$presentation/cubit/${feature}_state.dart"
+          done
+
+          if grep -Fxq '@injectable' lib/features/order_history/presentation/cubit/order_history_cubit.dart; then
+            echo 'The default scaffold unexpectedly uses Injectable.' >&2
+            exit 1
+          fi
+          grep -Fxq '@injectable' lib/features/saved_items/presentation/cubit/saved_items_cubit.dart
+
+          printf '\n// Local changes\n' >> lib/features/order_history/presentation/pages/order_history_page.dart
+          cp -R lib/features/order_history original
+          duplicate_status=0
+          dart "$scaffold_script" order_history 2> duplicate.log || duplicate_status=$?
+          cat duplicate.log
+          test "$duplicate_status" -eq 2
+          grep -Fq 'A feature already exists' duplicate.log
+          diff -r original lib/features/order_history
