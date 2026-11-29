@@ -45,9 +45,22 @@ Presentation uses domain operations for data. Domain remains independent of Flut
 - Put cross-feature interactions in the app shell or workspace that owns them. A screen hosted in a tab, dialog, or workspace can use that entry point. For a separately addressable screen, register it with the app router and use existing guards and route conventions.
 - In AutoRoute projects, add `@RoutePage()` for a new typed route, run generation to obtain the route class, register it in the router, and regenerate. See the [tooling reference](tooling.md#code-generation) for the generation workflow.
 
+## Unit tests
+
+Before placing a test, read the target project's test instructions and look for nearby tests for the same feature and layer. Match the project's existing test root, directory layout, and file naming exactly. Extend the existing test file for the source when one is present.
+
+When there is no established layout, mirror the full path relative to `lib/` under `test/` in the same package and replace `.dart` with `_test.dart`.
+
+| Source | Unit test in a mirrored layout |
+| --- | --- |
+| `lib/features/message_thread/presentation/cubit/message_thread_cubit.dart` | `test/features/message_thread/presentation/cubit/message_thread_cubit_test.dart` |
+| `lib/shared/features/messaging/data/repositories/message_repository_impl.dart` | `test/shared/features/messaging/data/repositories/message_repository_impl_test.dart` |
+
+Test the behavior owned by the layer. Assert the relevant state sequence for a Cubit, the result or failure for a use case, and mapping or error handling for a repository. Reuse the project's test helpers, fixtures, and doubles. Inject a fake or mock at the existing dependency boundary to isolate network, storage, or platform calls. Run the affected tests with the project's usual command, such as `flutter test <test-file>` from the owning Flutter package.
+
 ## Verification
 
 1. Check changed imports and concrete types against layer boundaries. For each new DataSource, confirm the contract and Impl share a file and DI binds the implementation to the contract. Keep DTO conversion in data.
 2. Check that the real entry point creates or reuses the appropriate Cubit and that generated files match their annotated sources. Verify the route or workspace opens the intended screen.
-3. Format the touched Dart files. Run the project's analyzer and relevant `flutter_test` tests. Use fake repository and source contracts for Cubit or widget tests and representative response or persisted-data fixtures for model tests.
+3. Format the touched Dart files. Run the project's analyzer and relevant tests. Use fakes at the project's dependency boundaries for widget tests and representative response or persisted-data fixtures for model tests.
 4. Exercise the states affected by the task. For a paginated or cached flow, include the cached result, append or refresh, and retry where applicable. For session or real-time changes, cover stale results, reconnect, or account boundaries as relevant.

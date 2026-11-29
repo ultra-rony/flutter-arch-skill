@@ -147,6 +147,8 @@ The script creates files under `lib/features/order_history/presentation/` and pr
 
 The skill instructs the agent to inspect the changed imports and contracts, verify DI and navigation, and check the naming and placement of new Dart files. If Freezed, JSON serialization, DI, or route declarations change, run the project's generator before analysis. A project using Build Runner typically runs `dart run build_runner build`.
 
+Unit tests follow the target project's existing test layout and naming. When the package has no established layout, test paths mirror the source paths under `lib/` inside `test/`. [Unit test layout and coverage](skills/flutter-arch-skill/references/architecture.md#unit-tests)
+
 From the target project, use its usual analysis and test commands. Adjust the formatting path to match the files you changed.
 
 ```sh
