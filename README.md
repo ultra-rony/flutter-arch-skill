@@ -6,15 +6,33 @@ A portable skill for implementing Flutter features with **Clean Architecture**. 
 
 ## Install
 
-You need an agent with access to your project and a Flutter SDK compatible with the app. For a monorepo, install the skill in the directory your client opens and specify the Flutter package to work on in your request. Run Flutter commands from the package directory containing `pubspec.yaml` and `lib/`.
+Use a coding agent that supports Agent Skills and a Flutter SDK compatible with your app. The `skills` CLI requires Node.js 22.20 or later. [Skills CLI](https://github.com/vercel-labs/skills#install-a-skill) · [Manual installation](#install-manually)
 
 ### Install with skills.sh
 
-With Node.js 22.20 or later, run this from your project workspace and select your coding agent if prompted.
+In a terminal, go to the workspace you open in your agent.
 
 ```sh
+cd /path/to/flutter-workspace
 npx skills add ultra-rony/flutter-arch-skill --skill flutter-arch-skill
 ```
+
+1. Select your agent and choose **Project** when prompted for the installation scope. The installer may also offer `find-skills` as a separate, optional global installation.
+2. After installation, run `npx skills list` from the same workspace and check for `flutter-arch-skill`.
+3. Open the workspace in your agent. In Codex CLI or the IDE extension, use `$flutter-arch-skill` to select it explicitly. [Example requests](#use-the-skill) · [Codex invocation](https://learn.chatgpt.com/docs/build-skills#how-chatgpt-and-codex-use-skills)
+
+### Project and global scope
+
+**Project** uses the directory where you run the command. For Codex, the skill goes in `.agents/skills/flutter-arch-skill/`. The CLI records the installation in `skills-lock.json` at the workspace root. If you choose **Project** while in your home directory, the CLI uses your home directory as the workspace. [Skills installation reference](https://github.com/vercel-labs/skills/blob/main/docs/commands.md#installation-scope)
+
+Add `--global` when you want the skill available across workspaces for your account.
+
+```sh
+npx skills add ultra-rony/flutter-arch-skill --skill flutter-arch-skill --global
+npx skills list --global
+```
+
+In a monorepo, install at the workspace root your agent opens and name the Flutter package in your request. Flutter and Dart commands run from the package directory containing `pubspec.yaml` and `lib/`.
 
 ### Install manually
 
@@ -72,13 +90,19 @@ Open the project in your client. Use the invocation from the table or ask for th
 **Add a feature**
 
 ```text
-Use the flutter-arch-skill skill. Add an order history screen in order_history. Open it from the profile screen and reuse the existing orders contract. Cover loading, empty, and error states.
+Use flutter-arch-skill to add an order history screen in order_history. Open it from the profile screen and reuse the existing orders contract. Cover loading, empty, and error states.
 ```
 
 **Extend a feature**
 
 ```text
-Use the flutter-arch-skill skill. Update catalog so the selected filter survives app restarts. Use the existing settings repository and test that the filter is restored when the catalog opens.
+Use flutter-arch-skill to update catalog so the selected filter survives app restarts. Use the existing settings repository and test that the filter is restored when the catalog opens.
+```
+
+**Review a feature**
+
+```text
+Use flutter-arch-skill to review packages/mobile/lib/features/order_history. Check whether the screen owns its Cubit, the repository receives its data source by contract, and the feature opens from the profile. Report findings by file.
 ```
 
 For new workflows, include the entry point and the data contract if you know them. For changes to an existing feature, name its folder and describe the behavior you expect. The agent reads the applicable project instructions and nearby implementations, edits the owning feature, and verifies the result through the project's normal entry point.
@@ -110,10 +134,11 @@ make new_feature name=order_history
 
 Fetch the brick first if the project requires it. For a Makefile with a `get_mason` target, use `make get_mason`. After generation, check the Cubit's lifetime against the screen or workspace that owns it. [Feature templates](skills/flutter-arch-skill/references/tooling.md#feature-templates)
 
-For a project without a feature generator, the bundled script creates the Page, Cubit, and State. If `flutter_bloc` is missing from the target app, add it with `flutter pub add flutter_bloc` before using the scaffold. Run this from the Flutter package root and adjust the script path to match your installation.
+For a project without a feature generator, the bundled script creates the Page, Cubit, and State. If `flutter_bloc` is missing from the target app, add it with `flutter pub add flutter_bloc` before using the scaffold. Run this from the Flutter package root and set `SKILL_DIR` to the installed folder containing `SKILL.md`.
 
 ```sh
-dart .agents/skills/flutter-arch-skill/scripts/scaffold.dart order_history
+SKILL_DIR="/path/to/flutter-workspace/.agents/skills/flutter-arch-skill"
+dart "$SKILL_DIR/scripts/scaffold.dart" order_history
 ```
 
 The script creates files under `lib/features/order_history/presentation/` and protects existing feature directories. For projects already using Injectable, append `--injectable` after the feature name to add `@injectable` to the generated Cubit. Pass `OrderHistoryCubit.new` or the project's DI factory as the Page's `createCubit` argument when wiring the route. Add domain and data files when the requested behavior needs them.
@@ -134,12 +159,29 @@ Exercise the requested workflow from its real entry point, such as opening the o
 
 ## Update and troubleshoot
 
-If you installed with skills.sh, run `npx skills update flutter-arch-skill` from the workspace to update or `npx skills remove flutter-arch-skill` to uninstall. For a manual installation, copy the current skill folder to the same location to update, or remove the installed folder to uninstall. Start a new agent session after updating.
+### Update or uninstall
+
+For a CLI installation, use the same scope for listing, updating, and removing. Run project commands from the workspace where you installed the skill. [Skills CLI commands](https://github.com/vercel-labs/skills/blob/main/docs/commands.md)
+
+| Action | Project | Global |
+| --- | --- | --- |
+| Verify | `npx skills list` | `npx skills list --global` |
+| Update | `npx skills update flutter-arch-skill --project` | `npx skills update flutter-arch-skill --global` |
+| Remove | `npx skills remove flutter-arch-skill` | `npx skills remove flutter-arch-skill --global` |
+
+For a manual installation, replace the installed folder with the current copy to update it. Remove the installed folder to uninstall. If your client still shows an older copy, start a new agent session.
+
+### Troubleshooting
 
 | Symptom | What to check |
 | --- | --- |
 | The client cannot find the skill | Check that `flutter-arch-skill/SKILL.md` sits directly inside the skills directory from the table and open the workspace that contains it. In Gemini CLI, use `/skills reload` and then `/skills list` to check discovery. |
+| The CLI lists the skill from your home directory | Check where you ran the installer and which scope you chose. Use `npx skills list` in the intended workspace for a project install or `npx skills list --global` for a user-level install. |
 | A reference or script is missing | Copy the full skill directory, including `references/` and `scripts/`. |
 | Mason cannot find the template | Check the brick in `mason.yaml` and the `new_feature` target, then run `mason get` from the package root. |
 | The generated Cubit cannot resolve `flutter_bloc` | Confirm that `flutter_bloc` is declared in the target project's dependencies and run `flutter pub get`. |
 | The scaffold reports an existing feature | Ask the agent to extend that feature using its existing name and files. |
+
+## License
+
+Distributed under the MIT License. [License](LICENSE)
