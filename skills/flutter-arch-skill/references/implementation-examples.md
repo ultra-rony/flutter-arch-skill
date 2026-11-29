@@ -20,7 +20,7 @@ These examples use an inbox and message thread to show how the layers fit togeth
 | Use case | `LoadMessageHistoryUseCase` takes the thread ID and an optional `before` or `after` cursor. It delegates to `MessageRepository.loadHistory` and returns `PageResult<Message>`. |
 | Repository | `MessageRepositoryImpl` receives the abstract `MessageRemoteDataSource` and is registered with `@LazySingleton(as: MessageRepository)`. It applies the existing request error wrapper and uses a pagination helper to map items to domain entities. |
 | Data source | `MessageRemoteDataSource` and `MessageRemoteDataSourceImpl` share `message_remote_data_source.dart`. Register the implementation by contract. It uses configured Dio to call an endpoint such as `GET /threads/{id}/messages`. A request can send `before` for older items or `after` to fill a gap. Include cursor parameters when supplied. |
-| Mapping | `MessageModel.fromJson` reads the response fields and a data-layer mapper converts the DTO to the Freezed `Message` entity. The pagination helper carries the returned items, the next cursor, and whether more items are available. |
+| Mapping | `MessageModel.fromJson` reads the response fields and the data-layer mapper's `toEntity()` converts the DTO to the Freezed `Message` entity. The pagination helper carries the returned items, the next cursor, and whether more items are available. |
 
 Reuse message mapping across REST, cache records, and real-time events when they share the same schema. Keep conversions in the data layer. If the API encodes sequence numbers as decimal strings, decode them as `BigInt` to preserve their range in the domain.
 
@@ -41,7 +41,7 @@ Check paths, fields, and pagination semantics against the target project's API c
 
 ## Writes and platform adapters
 
-- For outgoing messages, the Cubit can show a pending message before confirmation. Keep the client-generated message ID and any already uploaded attachment IDs when retrying. Pass domain values through the send use case and serialize the request with a DTO in the repository.
+- For outgoing messages, the Cubit can show a pending message before confirmation. Keep the client-generated message ID and any already uploaded attachment IDs when retrying. Pass domain values through the send use case. When the repository builds a request DTO from an entity, use the data mapper's `toModel()` before serializing the DTO.
 - For calls, an app-level host can show an incoming call over the current screen. A call use case coordinates server operations and events through a shared repository. The WebRTC adapter owns local media, peer connections, and release of those resources when a session ends.
 
 ## Verification examples

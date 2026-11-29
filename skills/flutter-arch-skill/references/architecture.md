@@ -17,11 +17,14 @@ Use only the layers and files needed for the task. Put business operations behin
 | `presentation/pages`, `presentation/widgets` | Render state and forward user actions. Use `*_page.dart` and `*_widget.dart`. |
 | `presentation/cubit` | Cubit and State own feature operations, loading, results, retries, and errors. |
 | `domain/use_cases` | Coordinate a feature operation through repository contracts. Match the project's existing use-case interface and parameter conventions when present. |
-| `domain/entities` | Model business values and invariants using `@freezed` in `*_entity.dart` files. |
+| `domain/entities` | Model business values and invariants using `@freezed` from `freezed_annotation` in `*_entity.dart` files. |
 | `domain/repositories` | Express repository and cache contracts in domain types. |
 | `data/repositories` | Implement the domain contract. Inject the abstract DataSource and map its response into entities or an existing domain result type. |
 | `data/data_sources` | Own HTTP paths and parameters, storage operations, and access to device data. Keep the abstract DataSource and its Impl in one `*_data_source.dart` file. |
-| `data/models`, `data/mappers` | Decode and encode JSON DTOs with `@JsonSerializable()` in `*_model.dart`. Map between DTOs and entities in the data layer. Extract a mapper when several operations reuse the conversion. |
+| `data/models` | Decode and encode JSON DTOs with `@JsonSerializable()` from `json_annotation` in `*_model.dart` files. |
+| `data/mappers` | Map between DTOs and entities in the data layer. Extract a mapper when several operations reuse the conversion. |
+
+Follow the target project's mapper conventions. For new mappings without an established convention, use `toEntity()` to convert a data model to a domain entity and `toModel()` to convert a domain entity to a data model. Implement the directions the feature needs. [Message mapping example](implementation-examples.md#message-history-from-page-to-http)
 
 ## Implement an operation
 
