@@ -14,8 +14,9 @@ Use only the layers and files needed for the task. Put business operations behin
 
 | Folder within a feature | Responsibility |
 | --- | --- |
-| `presentation/pages`, `presentation/widgets` | Render state and forward user actions. Use `*_page.dart` and `*_widget.dart`. |
+| `presentation/pages` | Compose the screen from widgets, connect it to its Cubit, and handle screen-level UI effects. Use `*_page.dart`. |
 | `presentation/cubit` | Cubit and State own feature operations, loading, results, retries, and errors. |
+| `presentation/widgets` | Implement feature-specific UI components such as list rows, forms, and empty or error views. Use `*_widget.dart`. |
 | `domain/use_cases` | Coordinate a feature operation through repository contracts. Match the project's existing use-case interface and parameter conventions when present. |
 | `domain/entities` | Model business values and invariants using `@freezed` from `freezed_annotation` in `*_entity.dart` files. |
 | `domain/repositories` | Express repository and cache contracts in domain types. |
@@ -33,6 +34,12 @@ Follow the target project's mapper conventions. For new mappings without an esta
 3. Reuse the app's error handling. Where a shared request wrapper converts transport exceptions to application failures, use it at the existing boundary and map feature-specific codes there. Preserve JSON key names, defaults, nullability, and the difference between fields that are omitted and fields sent as null. Validate compatibility with existing API responses and stored records when their format changes.
 
 Presentation uses domain operations for data. Domain remains independent of Flutter widgets, HTTP clients, database drivers, and data implementations. Shared capabilities deal in domain contracts, and the app composition layer owns coordination between workflows.
+
+## Feature widgets
+
+Keep feature-specific components under `presentation/widgets/`. Reuse the target project's UI components, theme, and localization. Use `lib/shared/widgets/` for UI components used across features that can accept all their input from the caller.
+
+When a page already reads the Cubit state, pass the values the widget renders and callbacks for user actions through its constructor. The page wires those actions to the existing Cubit, which runs the feature operations. [Message history widget example](implementation-examples.md#message-history-widget)
 
 ## State and lifecycle
 

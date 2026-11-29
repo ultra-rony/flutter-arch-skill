@@ -26,6 +26,48 @@ Reuse message mapping across REST, cache records, and real-time events when they
 
 Check paths, fields, and pagination semantics against the target project's API contract.
 
+## Message history widget
+
+In `lib/features/message_thread/presentation/widgets/message_history_error_widget.dart`, render the failure message and provide a retry action.
+
+```dart
+import 'package:flutter/material.dart';
+
+class MessageHistoryErrorWidget extends StatelessWidget {
+  const MessageHistoryErrorWidget({
+    required this.message,
+    required this.retryLabel,
+    required this.onRetry,
+    super.key,
+  });
+
+  final String message;
+  final String retryLabel;
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(message),
+        TextButton(onPressed: onRetry, child: Text(retryLabel)),
+      ],
+    );
+  }
+}
+```
+
+In `presentation/pages/message_thread_page.dart`, return the widget from the error branch of the page's `BlocBuilder`. Pass the display message and localized retry label, then wire the callback to the Cubit provided by the workspace.
+
+```dart
+return MessageHistoryErrorWidget(
+  message: errorMessage,
+  retryLabel: retryLabel,
+  onRetry: context.read<MessageThreadCubit>().retryHistory,
+);
+```
+
 ## Cache-first inbox
 
 1. `InboxWorkspace` creates a factory-scoped `InboxCubit` with `BlocProvider(create: ...)` and starts it with the signed-in account ID. `InboxPage` renders its state.

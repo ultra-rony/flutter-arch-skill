@@ -115,7 +115,7 @@ User-facing workflows live under `lib/features/<name>/`. Domain logic reused by 
 
 | Layer | Responsibility |
 | --- | --- |
-| `presentation` | Pages and widgets render state and forward actions. Cubit and State handle feature actions, loading, results, and errors. |
+| `presentation` | `pages/` composes the screen, `widgets/` holds feature-specific UI components, and `cubit/` owns feature actions, loading, results, and errors. |
 | `domain` | Use cases coordinate operations through repository contracts and domain entities. New entities use Freezed. |
 | `data` | Repository implementations receive an abstract DataSource. The DataSource contract and implementation share a file. JSON models use JsonSerializable and are mapped to domain entities in this layer. |
 | Application integration | Register implementations by contract and connect the feature through the app's router or existing screen flow. The `BlocProvider` that creates a screen-scoped Cubit owns its disposal. |
