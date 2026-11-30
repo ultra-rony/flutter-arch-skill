@@ -16,6 +16,7 @@ lib/
 │   └── use_cases/          Base use-case contracts
 ├── shared/
 │   ├── utils/              Shared helpers, formatters, and validators
+│   │   └── constants.dart  App-wide constants and configuration defaults
 │   ├── features/<name>/    Capabilities used by multiple workflows
 │   ├── widgets/            UI components reused across features
 │   └── theme/              App themes and appearance settings
