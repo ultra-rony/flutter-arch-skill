@@ -2,15 +2,29 @@
 
 ## Ownership and file layout
 
-| Area | Responsibility |
-| --- | --- |
-| `lib/features/<name>/` | A user-facing workflow, its screens, state, and operations. Extend this owner when a request changes its behavior. |
-| `lib/shared/features/<name>/` | A domain capability used by multiple workflows. Keep its contracts and implementations independent of the features that consume it. |
-| `lib/app/` | Startup, navigation, guards, and composition across features. A workspace or shell can own several feature providers and coordinate their interaction. |
-| `lib/core/` | Application infrastructure such as DI, the configured HTTP client, API failures, pagination types, or a base use-case interface. |
-| `lib/shared/widgets/`, `lib/shared/utils/` | UI components and utilities used across domain capabilities. |
+Use the target project's existing paths. For a project without an established layout, use the following structure and create the directories the task needs.
 
-Use only the layers and files needed for the task. Put business operations behind **Page → Cubit → UseCase → Repository**. DI supplies the concrete RepositoryImpl, which delegates to a DataSource and returns domain entities to the caller. A Cubit can coordinate lifecycle work through an existing domain cache contract. [Cache-first inbox example](implementation-examples.md#cache-first-inbox)
+```text
+lib/
+├── main.dart               Flutter entry point
+├── app/                    App root and composition across features
+│   ├── router/             Route definitions and guards
+│   └── navigation/         App shell, tabs, and workspaces
+├── core/                   Application infrastructure and base abstractions
+│   ├── di/                 Dependency registration and configured clients
+│   ├── network/            HTTP, realtime transport, errors, and pagination
+│   └── use_cases/          Base use-case contracts
+├── shared/
+│   ├── utils/              Shared helpers, formatters, and validators
+│   ├── features/<name>/    Capabilities used by multiple workflows
+│   ├── widgets/            UI components reused across features
+│   └── theme/              App themes and appearance settings
+└── features/<name>/        User-facing workflow, screens, state, and operations
+```
+
+Put base contracts such as `UseCase` in `lib/core/use_cases/`. Put concrete use cases in `domain/use_cases/` inside the feature or shared capability that owns the operation. Keep shared capabilities independent of the features that consume them. A workspace or shell in `lib/app/navigation/` can own several feature providers and coordinate their interaction.
+
+Put business operations behind **Page → Cubit → UseCase → Repository**. DI supplies the concrete RepositoryImpl, which delegates to a DataSource and returns domain entities to the caller. A Cubit can coordinate lifecycle work through an existing domain cache contract. [Cache-first inbox example](implementation-examples.md#cache-first-inbox)
 
 | Folder within a feature | Responsibility |
 | --- | --- |

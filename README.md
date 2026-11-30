@@ -113,6 +113,8 @@ Dependencies between layers point toward the domain. Presentation calls domain u
 
 User-facing workflows live under `lib/features/<name>/`. Domain logic reused by several workflows lives under `lib/shared/features/<name>/`. Keep shared modules independent of the features that consume them.
 
+In the default layout, `core/` holds DI, networking, and base use-case contracts. `shared/` also holds utilities, reusable widgets, and theming. `app/` holds routing and cross-feature composition. [Project structure](skills/flutter-arch-skill/references/architecture.md#ownership-and-file-layout)
+
 | Layer | Responsibility |
 | --- | --- |
 | `presentation` | `pages/` composes the screen, `widgets/` holds feature-specific UI components, and `cubit/` owns feature actions, loading, results, and errors. |
