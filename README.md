@@ -2,7 +2,7 @@
 
 [![flutter-arch-skill on skills.sh](https://img.shields.io/badge/skills.sh-flutter--arch--skill-000000)](https://skills.sh/ultra-rony/flutter-arch-skill/flutter-arch-skill)
 
-A portable skill for implementing Flutter features with **Clean Architecture**. It guides agents through the **Page → Cubit → UseCase → Repository → DataSource** flow using the target project's Flutter SDK, dependencies, and code-generation workflow. The same skill directory works with clients that support the Agent Skills format. [Agent Skills specification](https://agentskills.io/specification)
+A portable, end-to-end architecture skill for building, extending, and reviewing Flutter features with **feature-first Clean Architecture**. It guides agents through feature ownership and scaffolding, the **Page → Cubit → UseCase → Repository → DataSource** flow, DI and navigation, and verification through the app's real entry point. It includes a screen scaffold, implementation examples, and architecture review checks. The same skill directory works with clients that support the Agent Skills format. [Agent Skills specification](https://agentskills.io/specification)
 
 ## Install
 
@@ -111,9 +111,9 @@ For new workflows, include the entry point and the data contract if you know the
 
 Dependencies between layers point toward the domain. Presentation calls domain use cases, and the data layer implements domain repository contracts.
 
-User-facing workflows live under `lib/features/<name>/`. Domain logic reused by several workflows lives under `lib/shared/features/<name>/`. Keep shared modules independent of the features that consume them.
+In the default layout, each user-facing workflow groups its `presentation/`, `domain/`, and `data/` code under `lib/features/<name>/`. Domain logic reused by several workflows lives under `lib/shared/features/<name>/`. Keep shared modules independent of the features that consume them.
 
-In the default layout, `core/` holds DI, networking, and base use-case contracts. `shared/` also holds utilities, reusable widgets, and theming. `app/` holds routing and cross-feature composition. [Project structure](skills/flutter-arch-skill/references/architecture.md#ownership-and-file-layout)
+`core/` holds DI, networking, and base use-case contracts. `shared/` also holds utilities, reusable widgets, and theming. `app/` holds routing and cross-feature composition. [Project structure](skills/flutter-arch-skill/references/architecture.md#ownership-and-file-layout)
 
 | Layer | Responsibility |
 | --- | --- |

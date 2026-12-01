@@ -2,7 +2,7 @@
 
 ## Ownership and file layout
 
-Use the target project's existing paths. For a project without an established layout, use the following structure and create the directories the task needs.
+Feature-first Clean Architecture groups code by workflow. Each feature directory contains the `presentation/`, `domain/`, and `data/` layers its workflow needs. Use the target project's existing paths. For a project without an established layout, use the following structure and create the directories the task needs.
 
 ```text
 lib/
